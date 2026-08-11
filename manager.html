@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F2EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151A" media="(prefers-color-scheme: dark)">
+<meta name="description" content="証券外務員二種 学習状況の管理画面（サンプル表示）。誰が合格圏で、誰にフォローが要るかを一覧します。">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><text y=%2226%22 font-size=%2226%22>%F0%9F%93%88</text></svg>">
+<title>外務員二種 学習状況｜管理画面</title>
+<style>
+  :root{
+    --paper:#F3F2EC;
+    --paper-2:#FBFAF6;
+    --rule:#D8D6CB;
+    --ink:#191C1F;
+    --ink-2:#5B6069;
+    --ai:#234A7D; --on-ai:#FBFAF6;
+    --ai-soft:#E4EAF3;
+    --kin:#9E7523;
+    --sei:#1C7355; --sei-soft:#E1EFE8;
+    --go:#A8393B; --go-soft:#F4E3E2;
+    --shadow:0 1px 0 rgba(25,28,31,.06), 0 8px 24px -18px rgba(25,28,31,.5);
+    --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
+    --gothic:"Hiragino Sans","Yu Gothic","YuGothic","Noto Sans JP",system-ui,sans-serif;
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#12151A; --paper-2:#191D24; --rule:#2C323B;
+      --ink:#E6E4DE; --ink-2:#9AA1AC;
+      --ai:#8AABDE; --on-ai:#12151A; --ai-soft:#1C2735;
+      --kin:#D3A855;
+      --sei:#5FBF97; --sei-soft:#152A23;
+      --go:#E1817F; --go-soft:#2E1B1C;
+      --shadow:0 1px 0 rgba(0,0,0,.4), 0 10px 28px -18px #000;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#12151A; --paper-2:#191D24; --rule:#2C323B;
+    --ink:#E6E4DE; --ink-2:#9AA1AC;
+    --ai:#8AABDE; --on-ai:#12151A; --ai-soft:#1C2735;
+    --kin:#D3A855;
+    --sei:#5FBF97; --sei-soft:#152A23;
+    --go:#E1817F; --go-soft:#2E1B1C;
+    --shadow:0 1px 0 rgba(0,0,0,.4), 0 10px 28px -18px #000;
+  }
+  :root[data-theme="light"]{
+    --paper:#F3F2EC; --paper-2:#FBFAF6; --rule:#D8D6CB;
+    --ink:#191C1F; --ink-2:#5B6069;
+    --ai:#234A7D; --on-ai:#FBFAF6; --ai-soft:#E4EAF3;
+    --kin:#9E7523;
+    --sei:#1C7355; --sei-soft:#E1EFE8;
+    --go:#A8393B; --go-soft:#F4E3E2;
+    --shadow:0 1px 0 rgba(25,28,31,.06), 0 8px 24px -18px rgba(25,28,31,.5);
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--gothic);
+       line-height:1.7;-webkit-font-smoothing:antialiased;font-feature-settings:"palt" 1}
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px 90px}
+
+  header{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule)}
+  .bar{max-width:980px;margin:0 auto;padding:14px 22px 12px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .brand{font-family:var(--mincho);font-size:19px;font-weight:600;letter-spacing:.06em;margin:0}
+  .brand small{font-family:var(--gothic);font-size:11px;font-weight:500;letter-spacing:.18em;
+               color:var(--ink-2);display:block;margin-bottom:2px}
+  .beta{font-family:var(--gothic);font-size:10.5px;font-weight:600;letter-spacing:.12em;
+        color:var(--kin);border:1px solid var(--kin);border-radius:99px;
+        padding:2px 8px;margin-left:9px;vertical-align:3px;white-space:nowrap}
+  .countdown{margin-left:auto;display:flex;align-items:baseline;gap:8px;
+             font-size:12px;color:var(--ink-2);letter-spacing:.08em}
+  .countdown b{font-family:var(--mono);font-size:24px;color:var(--go);font-weight:600;
+               font-variant-numeric:tabular-nums}
+
+  h2{font-family:var(--mincho);font-size:15px;letter-spacing:.14em;font-weight:600;
+     margin:34px 0 12px;color:var(--ink-2);display:flex;align-items:center;gap:12px}
+  h2::after{content:"";flex:1;height:1px;background:var(--rule)}
+
+  .note{background:var(--paper-2);border:1px solid var(--rule);border-left:3px solid var(--kin);
+        border-radius:4px;padding:13px 17px;margin-top:20px;font-size:12.5px;
+        color:var(--ink-2);line-height:1.85}
+  .note b{font-family:var(--mincho);font-size:14px;display:block;margin-bottom:3px;color:var(--ink)}
+
+  /* ── 上段の要約：まず「何人が危ないか」 ── */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .kpi{background:var(--paper-2);border:1px solid var(--rule);border-top:3px solid var(--rule);
+       border-radius:4px;padding:15px 17px;box-shadow:var(--shadow)}
+  .kpi.ok{border-top-color:var(--sei)}
+  .kpi.mid{border-top-color:var(--kin)}
+  .kpi.bad{border-top-color:var(--go)}
+  .kpi .n{font-family:var(--mono);font-size:32px;font-weight:600;line-height:1.1;
+          font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .kpi.ok .n{color:var(--sei)} .kpi.mid .n{color:var(--kin)} .kpi.bad .n{color:var(--go)}
+  .kpi .n span{font-size:14px;color:var(--ink-2);margin-left:2px}
+  .kpi .l{font-size:12.5px;margin-top:4px}
+  .kpi .s{font-size:11.5px;color:var(--ink-2);margin-top:2px}
+
+  /* ── 名簿 ── */
+  .tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:4px;background:var(--paper-2)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:720px}
+  th{font-size:11px;letter-spacing:.1em;color:var(--ink-2);font-weight:600;text-align:left;
+     padding:10px 14px;border-bottom:1px solid var(--ink-2);white-space:nowrap}
+  td{padding:12px 14px;border-bottom:1px solid var(--rule);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:var(--ai-soft)}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .nm{font-weight:600;white-space:nowrap}
+  .nm em{display:block;font-style:normal;font-size:11px;color:var(--ink-2);font-weight:400}
+  .score{font-family:var(--mono);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+  .score i{font-style:normal;font-size:11px;color:var(--ink-2);font-weight:400}
+  .bar{width:96px;height:7px;background:var(--rule);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%}
+  .chip{display:inline-block;font-size:11px;letter-spacing:.06em;padding:3px 10px;
+        border-radius:99px;border:1px solid;font-weight:600;white-space:nowrap}
+  .c-ok{color:var(--sei);border-color:var(--sei);background:var(--sei-soft)}
+  .c-mid{color:var(--kin);border-color:var(--kin);background:transparent}
+  .c-bad{color:var(--go);border-color:var(--go);background:var(--go-soft)}
+  .stale{color:var(--go)}
+
+  /* ── 店舗全体の弱点 ── */
+  .weak{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+  .wk{display:grid;grid-template-columns:1fr 160px 62px;align-items:center;gap:14px;
+      background:var(--paper-2);padding:12px 16px}
+  .wk .wn{font-size:13.5px}
+  .wk .wm{height:7px;background:var(--rule);border-radius:99px;overflow:hidden}
+  .wk .wm i{display:block;height:100%;background:var(--go)}
+  .wk .wp{font-family:var(--mono);font-size:12px;color:var(--ink-2);text-align:right;
+          font-variant-numeric:tabular-nums}
+
+  .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btn{background:var(--ai);color:var(--on-ai);border:1px solid var(--ai);border-radius:4px;
+       padding:11px 22px;font-size:14px;font-weight:600;letter-spacing:.05em;cursor:pointer;
+       font-family:inherit;text-decoration:none;display:inline-block}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.g{background:transparent;color:var(--ink-2);border-color:var(--rule);font-weight:500}
+  .btn.g:hover{border-color:var(--ink-2);color:var(--ink)}
+
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);
+         font-size:11.5px;color:var(--ink-2);line-height:1.9}
+  :focus-visible{outline:2px solid var(--kin);outline-offset:2px}
+
+  @media (max-width:760px){
+    .wrap{padding:0 14px 80px}
+    .bar{padding:12px 14px 10px}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .countdown{width:100%;margin-left:0}
+    .wk{grid-template-columns:1fr 90px 52px;gap:10px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <h1 class="brand"><small>外務員二種 学習状況</small>管理画面<b class="beta">サンプル表示</b></h1>
+    <div class="countdown">試験日まで <b>18</b> 日</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <h2>いまの状況</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="n">12<span>名</span></div><div class="l">受験予定</div><div class="s">今期の申込み</div></div>
+    <div class="kpi ok"><div class="n">5<span>名</span></div><div class="l">合格圏</div><div class="s">模試210点以上</div></div>
+    <div class="kpi mid"><div class="n">3<span>名</span></div><div class="l">あと一歩</div><div class="s">模試180〜209点</div></div>
+    <div class="kpi bad"><div class="n">4<span>名</span></div><div class="l">要フォロー</div><div class="s">模試180点未満・未着手を含む</div></div>
+  </div>
+
+  <div class="note">
+    <b>いま声をかけるなら、この4人です</b>
+    山本さん・伊藤さんは3日以上ログインが止まっています。中村さんは学習量は足りていますが、
+    模試が160点で伸び悩んでいます。渡辺さんはまだ一度も始めていません。
+  </div>
+
+  <h2>受験予定者の一覧（危ない順）</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>氏名</th>
+          <th class="num">解いた問数</th>
+          <th class="num">模試 最高点</th>
+          <th>到達度</th>
+          <th class="num">最終学習</th>
+          <th>状態</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="nm">渡辺<em>入社1年目</em></td><td class="num">0</td>
+            <td class="score">－<i> / 300</i></td>
+            <td><span class="bar"><i style="width:0%;background:var(--go)"></i></span></td>
+            <td class="num stale">未着手</td><td><span class="chip c-bad">要フォロー</span></td></tr>
+        <tr><td class="nm">山本<em>入社2年目</em></td><td class="num">86</td>
+            <td class="score">142<i> / 300</i></td>
+            <td><span class="bar"><i style="width:47%;background:var(--go)"></i></span></td>
+            <td class="num stale">5日前</td><td><span class="chip c-bad">要フォロー</span></td></tr>
+        <tr><td class="nm">中村<em>入社3年目</em></td><td class="num">312</td>
+            <td class="score">160<i> / 300</i></td>
+            <td><span class="bar"><i style="width:53%;background:var(--go)"></i></span></td>
+            <td class="num">昨日</td><td><span class="chip c-bad">要フォロー</span></td></tr>
+        <tr><td class="nm">伊藤<em>入社1年目</em></td><td class="num">124</td>
+            <td class="score">174<i> / 300</i></td>
+            <td><span class="bar"><i style="width:58%;background:var(--go)"></i></span></td>
+            <td class="num stale">3日前</td><td><span class="chip c-bad">要フォロー</span></td></tr>
+        <tr><td class="nm">小林<em>入社2年目</em></td><td class="num">208</td>
+            <td class="score">186<i> / 300</i></td>
+            <td><span class="bar"><i style="width:62%;background:var(--kin)"></i></span></td>
+            <td class="num">今日</td><td><span class="chip c-mid">あと一歩</span></td></tr>
+        <tr><td class="nm">松本<em>入社4年目</em></td><td class="num">255</td>
+            <td class="score">198<i> / 300</i></td>
+            <td><span class="bar"><i style="width:66%;background:var(--kin)"></i></span></td>
+            <td class="num">今日</td><td><span class="chip c-mid">あと一歩</span></td></tr>
+        <tr><td class="nm">吉田<em>入社1年目</em></td><td class="num">271</td>
+            <td class="score">204<i> / 300</i></td>
+            <td><span class="bar"><i style="width:68%;background:var(--kin)"></i></span></td>
+            <td class="num">昨日</td><td><span class="chip c-mid">あと一歩</span></td></tr>
+        <tr><td class="nm">佐々木<em>入社3年目</em></td><td class="num">330</td>
+            <td class="score">216<i> / 300</i></td>
+            <td><span class="bar"><i style="width:72%;background:var(--sei)"></i></span></td>
+            <td class="num">今日</td><td><span class="chip c-ok">合格圏</span></td></tr>
+        <tr><td class="nm">田中<em>入社2年目</em></td><td class="num">348</td>
+            <td class="score">232<i> / 300</i></td>
+            <td><span class="bar"><i style="width:77%;background:var(--sei)"></i></span></td>
+            <td class="num">今日</td><td><span class="chip c-ok">合格圏</span></td></tr>
+        <tr><td class="nm">鈴木<em>入社1年目</em></td><td class="num">402</td>
+            <td class="score">248<i> / 300</i></td>
+            <td><span class="bar"><i style="width:83%;background:var(--sei)"></i></span></td>
+            <td class="num">今日</td><td><span class="chip c-ok">合格圏</span></td></tr>
+        <tr><td class="nm">高橋<em>入社5年目</em></td><td class="num">436</td>
+            <td class="score">262<i> / 300</i></td>
+            <td><span class="bar"><i style="width:87%;background:var(--sei)"></i></span></td>
+            <td class="num">昨日</td><td><span class="chip c-ok">合格圏</span></td></tr>
+        <tr><td class="nm">佐藤<em>入社3年目</em></td><td class="num">468</td>
+            <td class="score">278<i> / 300</i></td>
+            <td><span class="bar"><i style="width:93%;background:var(--sei)"></i></span></td>
+            <td class="num">今日</td><td><span class="chip c-ok">合格圏</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>店舗全体で落としている型</h2>
+  <div class="weak">
+    <div class="wk"><span class="wn">計算（債券利回り・株価指標）</span>
+      <span class="wm"><i style="width:100%"></i></span><span class="wp">218問</span></div>
+    <div class="wk"><span class="wn">数値・年数（繰越3年、受渡2営業日 など）</span>
+      <span class="wm"><i style="width:52%"></i></span><span class="wp">113問</span></div>
+    <div class="wk"><span class="wn">分類・区分（募集と売出し、公社債投信と株式投信）</span>
+      <span class="wm"><i style="width:41%"></i></span><span class="wp">89問</span></div>
+    <div class="wk"><span class="wn">主体・当事者（委託会社と受託会社、会社関係者の範囲）</span>
+      <span class="wm"><i style="width:26%"></i></span><span class="wp">57問</span></div>
+    <div class="wk"><span class="wn">例外・ただし書き（特定投資家、NISAの配当受取方式）</span>
+      <span class="wm"><i style="width:18%"></i></span><span class="wp">39問</span></div>
+  </div>
+  <div class="note">
+    <b>店舗研修を1回やるなら、計算です</b>
+    落とした問題の3分の1が計算に集中しています。計算は五肢選択で出るため1問10点で、
+    ここを詰めると全員の点数がまとめて上がります。
+  </div>
+
+  <div class="actions">
+    <a class="btn" href="./">学習画面を見る</a>
+    <button class="btn g" onclick="alert('サンプル画面のため、この操作は動作しません。')">要フォローの4名にリマインドを送る</button>
+  </div>
+
+  <div class="note">
+    <b>この画面について</b>
+    表示しているのは架空のサンプルデータです。実際に各自の学習状況をこの画面へ集めるには、
+    記録を保管するサーバーが必要になります。現時点では、画面の作りと運用のイメージを
+    見ていただくためのものです。
+  </div>
+
+  <footer>
+    証券外務員二種 特訓ドリル — 学習用の非公式教材です。日本証券業協会その他の団体とは関係ありません。
+  </footer>
+</div>
+
+</body>
+</html>
