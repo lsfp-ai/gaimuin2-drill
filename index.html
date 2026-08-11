@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F2EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151A" media="(prefers-color-scheme: dark)">
+<meta name="description" content="証券外務員二種の試験対策ドリル（試作デモ）。まちがえた問題を間隔をあけて出し直します。">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><text y=%2226%22 font-size=%2226%22>%F0%9F%93%88</text></svg>">
+<title>外務員二種 特訓ドリル</title>
+<style>
+  :root{
+    --paper:#F3F2EC;
+    --paper-2:#FBFAF6;
+    --rule:#D8D6CB;
+    --ink:#191C1F;
+    --ink-2:#5B6069;
+    --ai:#234A7D; --on-ai:#FBFAF6;          /* 藍 */
+    --ai-soft:#E4EAF3;
+    --kin:#9E7523;         /* 金茶 */
+    --sei:#1C7355;         /* 正 */
+    --sei-soft:#E1EFE8;
+    --go:#A8393B;          /* 誤 */
+    --go-soft:#F4E3E2;
+    --shadow:0 1px 0 rgba(25,28,31,.06), 0 8px 24px -18px rgba(25,28,31,.5);
+    --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
+    --gothic:"Hiragino Sans","Yu Gothic","YuGothic","Noto Sans JP",system-ui,sans-serif;
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#12151A; --paper-2:#191D24; --rule:#2C323B;
+      --ink:#E6E4DE; --ink-2:#9AA1AC;
+      --ai:#8AABDE; --on-ai:#12151A; --ai-soft:#1C2735;
+      --kin:#D3A855;
+      --sei:#5FBF97; --sei-soft:#152A23;
+      --go:#E1817F; --go-soft:#2E1B1C;
+      --shadow:0 1px 0 rgba(0,0,0,.4), 0 10px 28px -18px #000;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#12151A; --paper-2:#191D24; --rule:#2C323B;
+    --ink:#E6E4DE; --ink-2:#9AA1AC;
+    --ai:#8AABDE; --on-ai:#12151A; --ai-soft:#1C2735;
+    --kin:#D3A855;
+    --sei:#5FBF97; --sei-soft:#152A23;
+    --go:#E1817F; --go-soft:#2E1B1C;
+    --shadow:0 1px 0 rgba(0,0,0,.4), 0 10px 28px -18px #000;
+  }
+  :root[data-theme="light"]{
+    --paper:#F3F2EC; --paper-2:#FBFAF6; --rule:#D8D6CB;
+    --ink:#191C1F; --ink-2:#5B6069;
+    --ai:#234A7D; --on-ai:#FBFAF6; --ai-soft:#E4EAF3;
+    --kin:#9E7523;
+    --sei:#1C7355; --sei-soft:#E1EFE8;
+    --go:#A8393B; --go-soft:#F4E3E2;
+    --shadow:0 1px 0 rgba(25,28,31,.06), 0 8px 24px -18px rgba(25,28,31,.5);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--gothic); line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    font-feature-settings:"palt" 1;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px 96px}
+
+  /* ── ヘッダ：気配値の目盛りを思わせる細いレール ── */
+  header{
+    position:sticky;top:0;z-index:20;background:var(--paper);
+    border-bottom:1px solid var(--rule);
+  }
+  .bar{max-width:720px;margin:0 auto;padding:14px 20px 10px;
+       display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .brand{font-family:var(--mincho);font-size:19px;font-weight:600;letter-spacing:.06em;margin:0}
+  .brand small{font-family:var(--gothic);font-size:11px;font-weight:500;letter-spacing:.18em;
+               color:var(--ink-2);display:block;margin-bottom:2px}
+  .beta{font-family:var(--gothic);font-size:10.5px;font-weight:600;letter-spacing:.12em;
+        color:var(--kin);border:1px solid var(--kin);border-radius:99px;
+        padding:2px 8px;margin-left:9px;vertical-align:3px;white-space:nowrap}
+  .demo{background:var(--paper-2);border:1px solid var(--rule);border-left:3px solid var(--kin);
+        border-radius:4px;padding:14px 17px;margin-top:20px;font-size:13px;line-height:1.85}
+  .demo b{font-family:var(--mincho);font-size:14.5px;display:block;margin-bottom:4px;color:var(--ink)}
+  .demo span{color:var(--ink-2)}
+  .hstats{margin-left:auto;display:flex;gap:16px;font-size:12px;color:var(--ink-2);
+          letter-spacing:.08em;font-variant-numeric:tabular-nums}
+  .hstats b{font-family:var(--mono);font-size:15px;color:var(--ink);font-weight:600}
+  .hstats .fire b{color:var(--kin)}
+  .rail{height:3px;background:var(--rule);position:relative;overflow:hidden}
+  .rail i{position:absolute;inset:0 auto 0 0;background:var(--ai);
+          transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+  h2{font-family:var(--mincho);font-size:15px;letter-spacing:.14em;font-weight:600;
+     margin:36px 0 12px;color:var(--ink-2);display:flex;align-items:center;gap:12px}
+  h2::after{content:"";flex:1;height:1px;background:var(--rule)}
+
+  /* ── カード ── */
+  .card{background:var(--paper-2);border:1px solid var(--rule);border-radius:4px;
+        box-shadow:var(--shadow)}
+  .modes{display:grid;gap:10px}
+  button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+  .mode{
+    display:flex;align-items:center;gap:16px;width:100%;text-align:left;
+    background:var(--paper-2);border:1px solid var(--rule);border-left:3px solid var(--ai);
+    border-radius:4px;padding:16px 18px;transition:transform .12s, border-color .12s, background .12s;
+  }
+  .mode:hover{transform:translateX(3px);background:var(--ai-soft)}
+  .mode:disabled{opacity:.4;cursor:default;transform:none;background:var(--paper-2)}
+  .mode .t{font-family:var(--mincho);font-size:17px;font-weight:600;letter-spacing:.03em}
+  .mode .d{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+  .mode .n{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--ai);
+           font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mode.weak{border-left-color:var(--go)} .mode.weak .n{color:var(--go)}
+  .mode.exam{border-left-color:var(--kin)} .mode.exam .n{color:var(--kin)}
+
+  /* ── 分野マスタリー ── */
+  .cats{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+  .cat{display:grid;grid-template-columns:1fr 62px 46px;align-items:center;gap:12px;
+       background:var(--paper-2);padding:11px 14px;width:100%;text-align:left;border:0}
+  .cat:hover{background:var(--ai-soft)}
+  .cat .nm{font-size:13.5px}
+  .cat .meter{height:6px;background:var(--rule);border-radius:99px;overflow:hidden}
+  .cat .meter i{display:block;height:100%;background:var(--sei);transition:width .4s}
+  .cat .pct{font-family:var(--mono);font-size:12px;color:var(--ink-2);text-align:right;
+            font-variant-numeric:tabular-nums}
+
+  /* ── 出題画面 ── */
+  .quizhead{display:flex;align-items:center;gap:10px;margin:28px 0 14px;flex-wrap:wrap}
+  .chip{font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:99px;
+        background:var(--ai-soft);color:var(--ai);border:1px solid var(--ai);font-weight:600}
+  .chip.k{background:transparent;color:var(--ink-2);border-color:var(--rule);font-weight:500}
+  .dots{margin-left:auto;display:flex;gap:4px}
+  .dots i{width:7px;height:7px;border-radius:99px;background:var(--rule);display:block}
+  .dots i.ok{background:var(--sei)} .dots i.ng{background:var(--go)}
+  .dots i.now{background:var(--ink);transform:scale(1.25)}
+
+  .qbody{font-family:var(--mincho);font-size:19px;line-height:2;letter-spacing:.02em;
+         padding:24px 22px;text-wrap:pretty}
+  .qbody .num{font-family:var(--mono);font-size:12px;color:var(--ink-2);display:block;
+              margin-bottom:10px;letter-spacing:.1em}
+  .qbody table{width:100%;border-collapse:collapse;font-family:var(--gothic);font-size:14px;margin:14px 0 2px}
+  .qbody td{border-bottom:1px solid var(--rule);padding:6px 8px;font-variant-numeric:tabular-nums}
+  .qbody td:last-child{text-align:right;font-family:var(--mono)}
+
+  .choices{display:grid;gap:8px;margin-top:14px}
+  .ch{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;
+      background:var(--paper-2);border:1px solid var(--rule);border-radius:4px;
+      padding:13px 16px;font-size:15px;line-height:1.7;transition:background .12s,border-color .12s}
+  .ch:hover:not(:disabled){border-color:var(--ai);background:var(--ai-soft)}
+  .ch:disabled{cursor:default}
+  .ch .k{font-family:var(--mono);font-size:12px;color:var(--ink-2);min-width:16px;padding-top:3px}
+  .ch.pick{border-color:var(--ink)}
+  .ch.right{background:var(--sei-soft);border-color:var(--sei)}
+  .ch.right .k{color:var(--sei)}
+  .ch.wrong{background:var(--go-soft);border-color:var(--go)}
+  .ch.wrong .k{color:var(--go)}
+  .maru{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .maru .ch{justify-content:center;font-family:var(--mincho);font-size:28px;padding:14px}
+  .maru .ch .k{display:none}
+
+  .fb{margin-top:14px;border-radius:4px;padding:18px 20px;border:1px solid;
+      animation:rise .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+  .fb.o{background:var(--sei-soft);border-color:var(--sei)}
+  .fb.x{background:var(--go-soft);border-color:var(--go)}
+  .fb .verdict{font-family:var(--mincho);font-size:17px;font-weight:600;margin:0 0 8px;
+               display:flex;align-items:center;gap:10px}
+  .fb.o .verdict{color:var(--sei)} .fb.x .verdict{color:var(--go)}
+  .fb .verdict span{font-family:var(--gothic);font-size:11.5px;letter-spacing:.1em;
+                    color:var(--ink-2);font-weight:500;margin-left:auto}
+  .fb p{margin:0;font-size:14.5px;line-height:1.9}
+  .fb .key{border-top:1px dashed var(--rule);margin-top:12px;padding-top:10px;
+           font-size:12.5px;color:var(--ink-2)}
+  .fb .key b{color:var(--kin);font-weight:600}
+
+  .actions{display:flex;gap:10px;margin-top:16px;align-items:center}
+  .primary{background:var(--ai);color:var(--on-ai);border:1px solid var(--ai);
+           border-radius:4px;padding:12px 26px;font-size:15px;font-weight:600;letter-spacing:.06em}
+  .primary:hover{filter:brightness(1.08)}
+  .ghost{background:transparent;border:1px solid var(--rule);border-radius:4px;
+         padding:12px 18px;font-size:13.5px;color:var(--ink-2)}
+  .ghost:hover{border-color:var(--ink-2);color:var(--ink)}
+  .hint{margin-left:auto;font-size:11.5px;color:var(--ink-2);letter-spacing:.06em}
+  kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--rule);border-radius:3px;
+      padding:1px 5px;background:var(--paper)}
+
+  /* ── 結果 ── */
+  .score{text-align:center;padding:30px 20px 24px}
+  .score .big{font-family:var(--mono);font-size:64px;line-height:1;font-weight:600;
+              font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .score .of{font-size:22px;color:var(--ink-2)}
+  .score .lab{font-family:var(--mincho);font-size:16px;margin-top:12px;letter-spacing:.08em}
+  .score .sub{font-size:12.5px;color:var(--ink-2);margin-top:6px}
+  .pass{color:var(--sei)} .fail{color:var(--go)}
+  .review{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);
+          border-radius:4px;overflow:hidden;margin-top:8px}
+  .rv{background:var(--paper-2);padding:13px 16px}
+  .rv .q{font-family:var(--mincho);font-size:14.5px;line-height:1.8}
+  .rv .a{font-size:12.5px;color:var(--ink-2);margin-top:6px}
+  .rv .a b{color:var(--sei)}
+
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);
+         font-size:11.5px;color:var(--ink-2);line-height:1.9}
+  .note{background:var(--paper-2);border:1px solid var(--rule);border-left:3px solid var(--kin);
+        border-radius:4px;padding:12px 16px;font-size:12px;color:var(--ink-2);line-height:1.85}
+  .hidden{display:none !important}
+  :focus-visible{outline:2px solid var(--kin);outline-offset:2px}
+
+  /* ── スマホ（店頭の休憩中に片手で） ── */
+  @media (max-width:480px){
+    .wrap{padding:0 14px 80px}
+    .bar{padding:12px 14px 8px;gap:8px}
+    .brand{font-size:17px}
+    .hstats{width:100%;margin-left:0;gap:14px;font-size:11px}
+    .hstats b{font-size:14px}
+    h2{margin:28px 0 10px;font-size:14px}
+    .mode{padding:14px 15px;gap:10px}
+    .mode .t{font-size:16px}
+    .mode .d{font-size:12px;line-height:1.6}
+    .cat{grid-template-columns:1fr 48px 40px;gap:9px;padding:12px}
+    .qbody{font-size:17px;line-height:1.95;padding:20px 17px}
+    .ch{font-size:14.5px;padding:14px}
+    .maru .ch{font-size:24px;padding:18px 10px}
+    .fb{padding:16px 17px}
+    .actions{flex-wrap:wrap}
+    .primary{flex:1;padding:14px 18px;text-align:center}
+    .ghost{flex:1;padding:14px 12px}
+    .hint{display:none}
+    .score .big{font-size:52px}
+  }
+</style>
+
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1 class="brand"><small>証券外務員 二種</small>特訓ドリル<b class="beta">試作版</b></h1>
+    <div class="hstats">
+      <div class="fire">連続 <b id="stStreak">0</b>日</div>
+      <div>習得 <b id="stMastered">0</b>/<b id="stTotal">0</b></div>
+      <div>通算 <b id="stAcc">–</b>%</div>
+    </div>
+  </div>
+  <div class="rail"><i id="rail" style="width:0%"></i></div>
+</header>
+
+<div class="wrap">
+
+  <!-- ホーム -->
+  <section id="home">
+    <div class="demo">
+      <b>これは動きを見ていただくための試作です</b>
+      <span>いま入っているのは72問。本番では出題範囲を全面カバーし、問題数を増やします。
+      画面・出題形式・復習の仕組みは、このまま使えます。</span>
+    </div>
+
+    <h2>きょうの練習</h2>
+    <div class="modes">
+      <button class="mode" data-mode="quick">
+        <div><div class="t">スキマ5問</div><div class="d">3分ほど。休憩の合間にこれだけでも</div></div>
+        <div class="n">5問</div>
+      </button>
+      <button class="mode" data-mode="today">
+        <div><div class="t">今日の10問</div><div class="d">復習期限が来た問題を優先して出します</div></div>
+        <div class="n" id="nToday">10問</div>
+      </button>
+      <button class="mode weak" data-mode="weak">
+        <div><div class="t">まちがえた問題だけ</div><div class="d">つまずいた問題を集中的に潰します</div></div>
+        <div class="n" id="nWeak">0問</div>
+      </button>
+      <button class="mode exam" data-mode="exam">
+        <div><div class="t">実力テスト</div><div class="d">全分野から20問。7割で合格ライン</div></div>
+        <div class="n">20問</div>
+      </button>
+    </div>
+
+    <h2>分野別の到達度</h2>
+    <div class="cats" id="cats"></div>
+
+    <h2>使い方</h2>
+    <div class="note">
+      金融の予備知識がなくても進められます。まちがえても構いません。<br>
+      まちがえた問題は自動でおぼえていて、翌日・2日後・4日後…と間隔をあけて出し直します。
+      毎日5問でも、続けたほうが確実に伸びます。<br><br>
+      二種の出題範囲に合わせ、信用取引・デリバティブ（先物／オプション）は扱っていません。
+      解説は学習用の要約です。制度・税制の数値は改正で変わるため、受験前に最新の公式テキストでご確認ください。<br>
+      学習の記録は、この端末のブラウザの中だけに保存されます。
+      <button class="ghost" id="reset" style="margin-top:10px;padding:6px 12px;font-size:12px">学習記録を消す</button>
+    </div>
+  </section>
+
+  <!-- 出題 -->
+  <section id="quiz" class="hidden">
+    <div class="quizhead">
+      <span class="chip" id="qCat">分野</span>
+      <span class="chip k" id="qType">○×</span>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="card"><div class="qbody" id="qText"></div></div>
+    <div class="choices" id="choices"></div>
+    <div id="fb"></div>
+    <div class="actions" id="qActions"></div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="result" class="hidden"></section>
+
+  <footer>
+    証券外務員二種 特訓ドリル — 学習用の非公式教材です。日本証券業協会その他の団体とは関係ありません。
+  </footer>
+</div>
+
+<script>
+/* ────────── 分野 ────────── */
+const CATS = {
+  A:"金商法・法令",
+  B:"協会・取引所規則",
+  C:"株式業務",
+  D:"債券業務",
+  E:"投資信託",
+  F:"株式会社法・市場",
+  G:"経済・金融・財政",
+  H:"財務諸表と企業分析",
+  I:"証券税制",
+  J:"セールス・付随業務"
+};
+
+/* ────────── 問題バンク ──────────
+   t:"ox" は正答 a:true/false、t:"mc" は a:選択肢index         */
+const Q = [
+/* ── A 金商法・法令 ── */
+{id:1,c:"A",t:"ox",q:"金融商品取引業のうち、有価証券の売買や引受け、募集の取扱いなどを行う「第一種金融商品取引業」を営むには、内閣総理大臣の登録を受けなければならない。",a:true,
+ e:"第一種金融商品取引業は登録制です。免許制ではない点がよく狙われます。",k:"第一種＝登録"},
+{id:2,c:"A",t:"ox",q:"金融商品取引業者は、顧客に対し、有価証券の価格が上昇することが確実であると誤解させるおそれのある断定的判断を提供して勧誘してはならない。",a:true,
+ e:"断定的判断の提供の禁止。「必ず上がります」は損失が出なくても、言った時点で違反です。",k:"断定的判断＝発言時点で違反"},
+{id:3,c:"A",t:"ox",q:"顧客に損失が生じた場合に、金融商品取引業者がその損失を補塡することは、顧客から要求されたときに限り認められる。",a:false,
+ e:"損失補塡は、約束・実行・申込みのいずれも禁止です。顧客から求められても応じられません（業者側の事故が原因で、事故確認を受けた場合などが例外）。",k:"損失補塡は原則すべて禁止"},
+{id:4,c:"A",t:"ox",q:"金融商品取引業者が顧客と有価証券の売買を行うにあたり、自己が相手方となるのか媒介・取次ぎ・代理なのかを、あらかじめ顧客に明らかにしなければならない。",a:true,
+ e:"「自己か委託か」の事前明示義務です。",k:"自己／委託の別を事前に明示"},
+{id:5,c:"A",t:"ox",q:"上場会社の役員や主要株主が、その会社の株式を売買した場合には、原則として売買報告書を内閣総理大臣に提出しなければならない。",a:true,
+ e:"役員・主要株主の売買報告書の提出義務。短期売買利益の返還請求制度とセットで覚えます。",k:"役員・主要株主＝売買報告"},
+{id:6,c:"A",t:"ox",q:"インサイダー取引規制の対象となる会社関係者には、その会社と契約を締結している弁護士や取引銀行の職員は含まれない。",a:false,
+ e:"契約締結者・締結交渉中の者も会社関係者に含まれます。会社関係者でなくなって1年以内の者も対象です。",k:"契約先も会社関係者／退職後1年"},
+{id:7,c:"A",t:"ox",q:"風説の流布や偽計、暴行または脅迫を用いて有価証券の売買等を行うことは禁止されている。",a:true,
+ e:"風説の流布・偽計・暴行・脅迫の禁止。相場操縦とあわせて不公正取引の柱です。",k:"風説の流布"},
+{id:8,c:"A",t:"mc",q:"金融商品取引法上の「有価証券の募集」の定義として、正しいものはどれか。",
+ ch:["50名以上の者を相手方として新たに発行される有価証券の取得の申込みの勧誘を行うこと",
+     "50名未満の者を相手方として新たに発行される有価証券の取得の申込みの勧誘を行うこと",
+     "既に発行された有価証券について50名以上に売付けの勧誘を行うこと",
+     "適格機関投資家のみを相手方として取得の申込みの勧誘を行うこと",
+     "証券会社が自己の計算で有価証券を取得すること"],a:0,
+ e:"新規発行で50名以上＝募集、50名未満＝私募。既発行を50名以上に勧誘するのは「売出し」です。",k:"新発50名以上＝募集／既発＝売出し"},
+{id:9,c:"A",t:"ox",q:"金融商品取引業者は、顧客の知識・経験・財産の状況および契約締結の目的に照らして不適当な勧誘を行ってはならない。",a:true,
+ e:"適合性の原則。二種でも頻出の基本原則です。",k:"適合性の原則"},
+{id:10,c:"A",t:"ox",q:"金融商品取引業者は、あらかじめ顧客の同意を得ずに、顧客の計算で有価証券の売買を行うことができる。",a:false,
+ e:"無断売買の禁止です。顧客の同意なく顧客の計算で売買することはできません。",k:"無断売買の禁止"},
+{id:11,c:"A",t:"ox",q:"目論見書は、有価証券を募集または売出しにより取得させる場合、原則としてあらかじめまたは同時に投資者に交付しなければならない。",a:true,
+ e:"交付目論見書の事前・同時交付が原則です。",k:"目論見書は事前または同時交付"},
+
+/* ── B 協会・取引所規則 ── */
+{id:12,c:"B",t:"ox",q:"外務員の登録を受けていない者は、いかなる場合も外務員の職務を行うことができない。",a:true,
+ e:"登録外務員でなければ外務員の職務は行えません。登録は日本証券業協会が内閣総理大臣の委任を受けて行います。",k:"無登録での外務行為は不可"},
+{id:13,c:"B",t:"ox",q:"外務員が職務に関して顧客に損害を与えた場合、その所属する金融商品取引業者は、顧客に悪意があったときを除き、損害賠償の責任を負う。",a:true,
+ e:"外務員の行為は所属業者に効果が帰属します。顧客に悪意があった場合は例外です。",k:"外務員の行為＝所属業者が責任"},
+{id:14,c:"B",t:"ox",q:"協会員は、新規に取引を開始する顧客について、取引の種類にかかわらず本人確認と顧客カードの整備を行う必要がある。",a:true,
+ e:"顧客カードには氏名・住所・生年月日・職業・投資目的・資産状況・投資経験などを記載します。",k:"顧客カード＝投資目的まで把握"},
+{id:15,c:"B",t:"ox",q:"協会員は、顧客から有価証券の売買の注文を受けたときは、事後に取引残高報告書を交付すればよく、注文を受けた時点での確認は不要である。",a:false,
+ e:"注文時に銘柄・売買の別・数量・価格・指値／成行などを確認し、約定後は取引報告書を交付します。",k:"注文時の確認＋取引報告書"},
+{id:16,c:"B",t:"ox",q:"内部者登録カードは、上場会社等の役員など特別関係者について整備・保管しなければならない。",a:true,
+ e:"インサイダー取引防止のための内部者登録カード制度です。",k:"内部者登録カード"},
+{id:17,c:"B",t:"mc",q:"取引所における売買注文の優先順位について、正しい組合せはどれか。",
+ ch:["価格優先 → 時間優先","時間優先 → 価格優先","数量優先 → 価格優先","時間優先 → 数量優先","価格優先 → 数量優先"],a:0,
+ e:"まず価格優先の原則（買いは高い方、売りは安い方が優先）、同じ価格なら時間優先の原則です。成行注文は指値注文に優先します。",k:"成行＞指値、価格→時間"},
+{id:18,c:"B",t:"ox",q:"証券取引所の立会時間内において、成行注文は指値注文に優先して執行される。",a:true,
+ e:"成行優先の原則。価格優先・時間優先とあわせて3点セットで覚えます。",k:"成行優先"},
+{id:19,c:"B",t:"ox",q:"協会員は、顧客から預った有価証券を、自己の固有財産と区分して管理しなければならない。",a:true,
+ e:"分別管理義務です。顧客資産の保護の基本です。",k:"分別管理"},
+
+/* ── C 株式業務 ── */
+{id:20,c:"C",t:"ox",q:"国内上場株式の売買が成立した場合、受渡しは原則として約定日から起算して3営業日目に行われる。",a:false,
+ e:"2019年7月以降、株式の受渡しは約定日から起算して2営業日目（T+1）です。",k:"株式の受渡＝約定日起算2営業日目"},
+{id:21,c:"C",t:"ox",q:"単元未満株式については、株主は議決権を行使することができない。",a:true,
+ e:"単元未満株主に議決権はありません。ただし配当を受ける権利などは持ちます。",k:"単元未満＝議決権なし"},
+{id:22,c:"C",t:"mc",q:"1株700円の株式を2,000株、委託手数料11,000円（税込）で買い付けた場合の受渡代金はいくらか。",
+ ch:["1,389,000円","1,400,000円","1,411,000円","1,389,000円（手数料控除後）","1,422,000円"],a:2,
+ e:"買付は「約定代金＋手数料」。700円×2,000株＝1,400,000円に11,000円を加えて1,411,000円です。売付のときは差し引きます。",k:"買い＝＋手数料／売り＝−手数料"},
+{id:23,c:"C",t:"mc",q:"株価1,800円、1株当たり当期純利益90円、1株当たり純資産1,200円のとき、PERとPBRの組合せとして正しいものはどれか。",
+ ch:["PER 20倍・PBR 1.5倍","PER 15倍・PBR 1.5倍","PER 20倍・PBR 0.67倍","PER 13.3倍・PBR 1.5倍","PER 20倍・PBR 2.0倍"],a:0,
+ e:"PER＝株価÷1株当たり当期純利益＝1,800÷90＝20倍。PBR＝株価÷1株当たり純資産＝1,800÷1,200＝1.5倍。",k:"PER＝株価÷EPS／PBR＝株価÷BPS"},
+{id:24,c:"C",t:"mc",q:"株価2,500円、1株当たり年間配当金50円のときの配当利回りはいくらか。",
+ ch:["0.5%","1.0%","2.0%","5.0%","20.0%"],a:2,
+ e:"配当利回り＝1株当たり年間配当金÷株価×100＝50÷2,500×100＝2.0%です。",k:"配当利回り＝配当÷株価"},
+{id:25,c:"C",t:"ox",q:"指値注文とは、売買する値段を指定しない注文をいう。",a:false,
+ e:"値段を指定するのが指値注文、指定しないのが成行注文です。",k:"指値＝値段を指定"},
+{id:26,c:"C",t:"ox",q:"株式分割が行われると、1株当たりの株価は理論上下がるが、株主の保有株式数は増えるため、保有株式の理論上の評価総額は変わらない。",a:true,
+ e:"分割自体では企業価値は変わりません。1:2分割なら株価は理論上半分、株数は2倍です。",k:"分割で理論上の総額は不変"},
+{id:27,c:"C",t:"ox",q:"配当を受け取るためには、権利付き最終日の翌営業日（権利落ち日）までに株式を購入していればよい。",a:false,
+ e:"権利付き最終日までに買い付ける必要があります。権利落ち日に買っても配当は受けられません。",k:"権利付き最終日までに買う"},
+
+/* ── D 債券業務 ── */
+{id:28,c:"D",t:"ox",q:"債券は、市場金利が上昇すると価格は下落し、市場金利が低下すると価格は上昇する。",a:true,
+ e:"金利と債券価格は逆に動きます。債券の最重要原則です。",k:"金利↑→債券価格↓"},
+{id:29,c:"D",t:"ox",q:"割引債（ゼロクーポン債）は、利子の支払いがない代わりに額面より低い価格で発行される。",a:true,
+ e:"償還時の額面との差額が投資家の収益になります。",k:"割引債＝アンダーパー発行"},
+{id:30,c:"D",t:"mc",q:"額面100円につき発行価格99円、表面利率1.5%、償還期間5年の債券を新規発行で購入し償還まで保有した場合の応募者利回り（単利）はおよそいくらか。",
+ ch:["1.50%","1.62%","1.71%","1.90%","2.01%"],a:2,
+ e:"（1.5＋(100−99)÷5）÷99×100＝(1.5＋0.2)÷99×100≒1.717%。分母は「買った価格」です。",k:"利回り＝(利率＋償還差損益/年数)÷購入価格"},
+{id:31,c:"D",t:"mc",q:"表面利率2.0%、残存期間4年の債券を額面100円につき102円で購入し、償還まで保有した場合の最終利回り（単利）はおよそいくらか。",
+ ch:["1.47%","1.72%","1.96%","2.00%","2.45%"],a:0,
+ e:"（2.0＋(100−102)÷4）÷102×100＝(2.0−0.5)÷102×100≒1.47%。オーバーパー購入なので表面利率より低くなります。",k:"オーバーパー購入→利回り＜利率"},
+{id:32,c:"D",t:"ox",q:"転換社債型新株予約権付社債は、株価が上昇しても株式に転換することができない。",a:false,
+ e:"あらかじめ定められた転換価額で株式に転換できるのが特徴です。株式の値上がり益と債券の安定性を併せ持ちます。",k:"CB＝株式へ転換可能"},
+{id:33,c:"D",t:"ox",q:"国債は、国が発行する債券であり、個人向け国債には変動10年、固定5年、固定3年の3種類がある。",a:true,
+ e:"個人向け国債は3種類。変動10年は半年ごとに適用利率が見直されます。",k:"個人向け国債＝変動10・固定5・固定3"},
+{id:34,c:"D",t:"ox",q:"債券の格付けは、発行体の信用力を表すものであり、一般に格付けが低い債券ほど利回りは低くなる。",a:false,
+ e:"格付けが低いほど信用リスクが高く、その分高い利回りが求められます（価格は低くなる）。",k:"低格付け＝高利回り"},
+
+/* ── E 投資信託 ── */
+{id:35,c:"E",t:"ox",q:"証券投資信託は、投資者から集めた資金を専門家が運用し、その成果を投資者に分配する仕組みであり、元本は保証されていない。",a:true,
+ e:"元本保証はありません。運用の結果は投資者に帰属します。",k:"投信に元本保証なし"},
+{id:36,c:"E",t:"ox",q:"追加型公社債投資信託であるMRFは、株式を組み入れて運用することができる。",a:false,
+ e:"公社債投資信託は約款上、株式を一切組み入れられません。1株でも組み入れ可能なら株式投資信託に分類されます。",k:"公社債投信＝株式は一切不可"},
+{id:37,c:"E",t:"ox",q:"約款上株式を組み入れることができる投資信託は、実際には株式を組み入れていなくても「株式投資信託」に分類される。",a:true,
+ e:"分類は「実際に入っているか」ではなく「約款上入れられるか」で決まります。",k:"分類基準は約款"},
+{id:38,c:"E",t:"ox",q:"単位型（ユニット型）投資信託は、当初募集期間中に限って購入でき、設定後に追加で購入することはできない。",a:true,
+ e:"単位型は当初募集期間のみ。設定後もいつでも購入できるのが追加型（オープン型）です。",k:"単位型＝当初のみ／追加型＝いつでも"},
+{id:39,c:"E",t:"ox",q:"追加型株式投資信託の収益分配金のうち、個別元本を下回る部分から支払われる分配金は「元本払戻金（特別分配金）」であり、非課税である。",a:true,
+ e:"普通分配金は課税、元本払戻金（特別分配金）は元本の払い戻しなので非課税で、その分だけ個別元本が下がります。",k:"特別分配金＝非課税・個別元本が減る"},
+{id:40,c:"E",t:"ox",q:"ETF（上場投資信託）は、証券取引所に上場しており、株式と同じように成行・指値で売買できる。",a:true,
+ e:"ETFは取引所でリアルタイムに売買できます。非上場の一般的な投信は1日1回の基準価額での取引です。",k:"ETF＝取引所で成行・指値可"},
+{id:41,c:"E",t:"mc",q:"投資信託の基準価額の説明として、正しいものはどれか。",
+ ch:["純資産総額を受益権総口数で割ったもの","純資産総額そのもの","組入銘柄の時価の合計","購入時手数料を含めた価格","前日の終値の平均"],a:0,
+ e:"基準価額＝純資産総額÷受益権総口数。1万口当たりで表示されるのが一般的です。",k:"基準価額＝純資産÷口数"},
+{id:42,c:"E",t:"ox",q:"信託報酬は購入時に一度だけ差し引かれる費用である。",a:false,
+ e:"信託報酬は保有期間中、日々純資産総額から差し引かれます。購入時に払うのは購入時手数料です。",k:"信託報酬＝日々・保有中"},
+{id:43,c:"E",t:"ox",q:"J-REIT（不動産投資信託）は、投資家から集めた資金で不動産等に投資し、賃料収入や売却益を投資主に分配する。",a:true,
+ e:"投資法人の形態をとり、多くは証券取引所に上場しています。",k:"J-REIT＝不動産に投資"},
+
+/* ── F 株式会社法・市場 ── */
+{id:44,c:"F",t:"ox",q:"株主は、会社が倒産した場合、その債務について出資額を超えて責任を負う。",a:false,
+ e:"株主有限責任の原則により、責任は出資額の範囲内にとどまります。",k:"株主有限責任"},
+{id:45,c:"F",t:"ox",q:"株主総会の普通決議は、原則として議決権を行使できる株主の議決権の過半数を有する株主が出席し、出席した株主の議決権の過半数で成立する。",a:true,
+ e:"特別決議は出席株主の議決権の3分の2以上が必要です。",k:"普通＝過半数／特別＝2/3以上"},
+{id:46,c:"F",t:"ox",q:"議決権を有する株主が持つ権利のうち、剰余金配当請求権や残余財産分配権は「共益権」に分類される。",a:false,
+ e:"配当や残余財産分配は自益権です。共益権は議決権など会社経営に参加する権利です。",k:"自益権＝配当／共益権＝議決権"},
+{id:47,c:"F",t:"ox",q:"直接金融とは、資金の需要者が株式や債券を発行して、資金の供給者から直接資金を調達する方法をいう。",a:true,
+ e:"銀行が間に入る借入れは間接金融です。証券市場は直接金融の場です。",k:"証券市場＝直接金融"},
+{id:48,c:"F",t:"ox",q:"発行市場とは、既に発行された有価証券が投資者間で売買される市場をいう。",a:false,
+ e:"新規に発行される市場が発行市場（プライマリー）、既発行が売買される市場が流通市場（セカンダリー）です。",k:"発行＝新発／流通＝既発"},
+
+/* ── G 経済・金融・財政 ── */
+{id:49,c:"G",t:"ox",q:"国内総生産（GDP）は、一定期間内に国内で新たに生み出された付加価値の合計である。",a:true,
+ e:"「国内で」がポイント。海外での日本企業の生産はGDPに含まれません。",k:"GDP＝国内の付加価値合計"},
+{id:50,c:"G",t:"ox",q:"日本銀行が公開市場操作で国債を買い入れると、市中に供給される資金量は減少する。",a:false,
+ e:"買いオペは資金供給（金融緩和方向）です。売りオペが資金吸収です。",k:"買いオペ＝資金供給"},
+{id:51,c:"G",t:"ox",q:"景気動向指数のうち、有効求人倍率や新規求人数は先行系列に分類される。",a:false,
+ e:"新規求人数は先行系列ですが、有効求人倍率は一致系列です。「新規」が先行、「有効」が一致と覚えます。",k:"新規求人＝先行／有効求人倍率＝一致"},
+{id:52,c:"G",t:"ox",q:"一般に、円高が進行すると輸出企業の採算は悪化しやすい。",a:true,
+ e:"円建ての手取りが減るためです。逆に輸入企業には有利に働きます。",k:"円高＝輸出に逆風"},
+{id:53,c:"G",t:"ox",q:"日本の一般会計予算において、国債の元本返済と利払いに充てられる経費は「国債費」と呼ばれる。",a:true,
+ e:"社会保障関係費・国債費・地方交付税交付金等が歳出の主要3項目です。",k:"国債費"},
+{id:54,c:"G",t:"mc",q:"インフレーション（物価上昇）局面で一般的に起こりやすいこととして、最も適切なものはどれか。",
+ ch:["現金・預金の実質的な価値が目減りする","名目金利が必ず低下する","債券価格が上昇しやすい","実物資産の価格が下落しやすい","賃金は必ず物価を上回って上昇する"],a:0,
+ e:"インフレは通貨価値の下落です。金利上昇→債券価格下落という連想もセットで押さえます。",k:"インフレ＝現金の実質価値が減る"},
+
+/* ── H 財務諸表と企業分析 ── */
+{id:55,c:"H",t:"ox",q:"貸借対照表は、一定時点における企業の財政状態を表し、資産＝負債＋純資産という関係が成り立つ。",a:true,
+ e:"B/Sは「時点」、損益計算書は「期間」を表します。",k:"B/S＝一定時点の財政状態"},
+{id:56,c:"H",t:"ox",q:"損益計算書における「営業利益」は、売上総利益から販売費及び一般管理費を差し引いて求められる。",a:true,
+ e:"売上高−売上原価＝売上総利益、−販管費＝営業利益、±営業外損益＝経常利益の流れです。",k:"営業利益＝売上総利益−販管費"},
+{id:57,c:"H",t:"mc",q:"当期純利益60億円、自己資本500億円、総資産1,200億円の企業のROE（自己資本利益率）はいくらか。",
+ ch:["5.0%","12.0%","20.0%","2.4%","41.7%"],a:1,
+ e:"ROE＝当期純利益÷自己資本×100＝60÷500×100＝12.0%。分母を総資産にするとROAになります。",k:"ROE＝純利益÷自己資本"},
+{id:58,c:"H",t:"mc",q:"流動資産800億円、流動負債500億円のときの流動比率はいくらか。",
+ ch:["62.5%","160.0%","130.0%","1.6%","300.0%"],a:1,
+ e:"流動比率＝流動資産÷流動負債×100＝800÷500×100＝160%。短期の支払能力を見る指標で、高いほど安全とされます。",k:"流動比率＝流動資産÷流動負債"},
+{id:59,c:"H",t:"ox",q:"自己資本比率が高いほど、一般に企業の財務の安全性は高いと判断される。",a:true,
+ e:"自己資本比率＝自己資本÷総資産。返済不要の資金の割合が高いほど安全とされます。",k:"自己資本比率＝安全性"},
+{id:60,c:"H",t:"ox",q:"キャッシュ・フロー計算書は、営業活動・投資活動・財務活動の3区分で資金の流れを示す。",a:true,
+ e:"本業で稼げているかは営業CFで見ます。",k:"CF＝営業・投資・財務"},
+
+/* ── I 証券税制 ── */
+{id:61,c:"I",t:"ox",q:"上場株式の譲渡益に対する税率は、所得税・復興特別所得税・住民税を合わせて20.315%である。",a:true,
+ e:"所得税15%＋復興特別所得税0.315%＋住民税5%＝20.315%。申告分離課税です。",k:"20.315%＝15＋0.315＋5"},
+{id:62,c:"I",t:"ox",q:"特定口座（源泉徴収あり）を選択した場合、原則として確定申告をしなくてもよい。",a:true,
+ e:"証券会社が損益計算と源泉徴収を行うためです。ただし他社との損益通算などをしたい場合は申告できます。",k:"源泉あり＝申告不要が原則"},
+{id:63,c:"I",t:"ox",q:"上場株式等の譲渡損失は、確定申告をすることにより、翌年以後最長5年間繰り越して控除できる。",a:false,
+ e:"繰越控除ができるのは最長3年間です。毎年連続して確定申告することが要件です。",k:"譲渡損失の繰越＝3年"},
+{id:64,c:"I",t:"ox",q:"上場株式の配当金について申告分離課税を選択すると、上場株式等の譲渡損失と損益通算することができる。",a:true,
+ e:"総合課税を選ぶと配当控除が使えますが、譲渡損失との通算はできません。目的に応じた選択が必要です。",k:"通算したいなら申告分離"},
+{id:65,c:"I",t:"ox",q:"NISA口座で生じた譲渡損失は、特定口座や一般口座の譲渡益と損益通算することができる。",a:false,
+ e:"NISAは利益が非課税である代わりに、損失は税務上ないものとされます。通算も繰越控除もできません。",k:"NISAの損失は無いものとされる"},
+{id:66,c:"I",t:"mc",q:"上場株式を売却し、譲渡益が500,000円生じた（特定口座・源泉徴収あり）。源泉徴収される税額はおよそいくらか。",
+ ch:["75,000円","101,575円","100,000円","25,000円","103,150円"],a:1,
+ e:"500,000円×20.315%＝101,575円です。",k:"譲渡益×20.315%"},
+
+/* ── J セールス・付随業務 ── */
+{id:67,c:"J",t:"ox",q:"顧客に対して有価証券を勧誘する際は、その商品のリスクについても説明しなければならない。",a:true,
+ e:"リターンだけを強調する説明は不適切です。契約締結前交付書面による説明が基本です。",k:"リスクの説明義務"},
+{id:68,c:"J",t:"ox",q:"金融商品取引業者が行う「累積投資契約の締結」は、付随業務に含まれる。",a:true,
+ e:"付随業務には、有価証券の貸借、累積投資契約の締結、投資に関する助言などがあります。",k:"付随業務＝届出不要"},
+{id:69,c:"J",t:"ox",q:"高齢の顧客に対する勧誘については、協会員は社内規則を定め、適正な投資勧誘に努めなければならない。",a:true,
+ e:"高齢顧客への勧誘は、役席者の事前承認や商品の限定など、より慎重な取扱いが求められます。",k:"高齢顧客ルール"},
+{id:70,c:"J",t:"ox",q:"顧客から預り金を受け入れることは、金融商品取引業者の付随業務として認められていない。",a:false,
+ e:"有価証券の売買等に関連する顧客からの金銭の預託の受入れは、業務として行われます。分別管理が前提です。",k:"預り金の受入れ＋分別管理"},
+{id:71,c:"J",t:"ox",q:"外務員は、顧客から金銭や有価証券の借入れを行ってはならない。",a:true,
+ e:"顧客との金銭・有価証券の貸借は禁止行為です。名義貸しも同様に禁止されています。",k:"顧客との貸借・名義貸しは禁止"},
+{id:72,c:"J",t:"mc",q:"金融商品取引業者が顧客から株式の買付注文を受ける際に確認すべき事項として、必ずしも必要でないものはどれか。",
+ ch:["銘柄","売買の別","数量","指値または成行の別","顧客の勤務先の業績見通し"],a:4,
+ e:"注文時に確認するのは、銘柄・売買の別・数量・値段（指値／成行）・注文の有効期間などです。",k:"注文確認の5項目"}
+];
+
+/* ────────── 状態 ────────── */
+const KEY="gaimuin2_v1";
+const today = () => new Date().toISOString().slice(0,10);
+const load = () => {
+  try{ return JSON.parse(localStorage.getItem(KEY)) || null }catch(e){ return null }
+};
+let S = load() || {cards:{}, streak:0, last:null, seen:0, hit:0};
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)) }catch(e){} };
+
+function card(id){
+  if(!S.cards[id]) S.cards[id] = {box:0, due:today(), ok:0, ng:0};
+  return S.cards[id];
+}
+const dayShift = (n) => {
+  const d = new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10);
+};
+const INTERVAL = [0,1,2,4,8,16];   /* Leitner: box→日数 */
+
+function touchStreak(){
+  const t = today();
+  if(S.last === t) return;
+  S.streak = (S.last === dayShift(-1)) ? S.streak+1 : 1;
+  S.last = t; save();
+}
+
+/* ────────── 出題の選び方 ────────── */
+function pickToday(n=10){
+  const t = today();
+  const due  = Q.filter(q => { const c=S.cards[q.id]; return c && c.due <= t; });
+  const fresh= Q.filter(q => !S.cards[q.id]);
+  const pool = [...due.sort((a,b)=> (S.cards[a.id].box - S.cards[b.id].box)), ...shuffle(fresh)];
+  const out = pool.slice(0,n);
+  return out.length ? out : shuffle(Q.slice()).slice(0,n);
+}
+function pickWeak(){
+  return Q.filter(q => { const c=S.cards[q.id]; return c && c.ng>0 && c.box<3; })
+          .sort((a,b)=> S.cards[b.id].ng - S.cards[a.id].ng).slice(0,15);
+}
+function pickExam(n=20){
+  const byCat = {};
+  Q.forEach(q => (byCat[q.c] ||= []).push(q));
+  const keys = Object.keys(byCat), out = [];
+  let i=0;
+  while(out.length < n && i < 40){
+    const k = keys[i % keys.length];
+    const rest = shuffle(byCat[k]).find(q => !out.includes(q));
+    if(rest) out.push(rest);
+    i++;
+  }
+  return shuffle(out).slice(0,n);
+}
+function pickCat(c){ return shuffle(Q.filter(q=>q.c===c)).slice(0,12) }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a }
+
+/* ────────── 画面 ────────── */
+const $ = s => document.querySelector(s);
+const home=$("#home"), quiz=$("#quiz"), result=$("#result");
+let run = null;
+
+function renderHome(){
+  home.classList.remove("hidden"); quiz.classList.add("hidden"); result.classList.add("hidden");
+  const mastered = Q.filter(q => (S.cards[q.id]?.box||0) >= 4).length;
+  $("#stStreak").textContent = S.streak;
+  $("#stMastered").textContent = mastered;
+  $("#stTotal").textContent = Q.length;
+  $("#stAcc").textContent = S.seen ? Math.round(S.hit/S.seen*100) : "–";
+  $("#rail").style.width = (mastered/Q.length*100).toFixed(1)+"%";
+  $("#nWeak").textContent = pickWeak().length + "問";
+  const t = today();
+  const dueN = Q.filter(q => { const c=S.cards[q.id]; return c && c.due<=t }).length;
+  $("#nToday").textContent = dueN ? `復習${Math.min(dueN,10)}問` : "10問";
+  $("#nWeak").parentElement.disabled = pickWeak().length === 0;
+
+  $("#cats").innerHTML = Object.entries(CATS).map(([k,name])=>{
+    const list = Q.filter(q=>q.c===k);
+    const done = list.filter(q => (S.cards[q.id]?.box||0) >= 3).length;
+    const pct = Math.round(done/list.length*100);
+    return `<button class="cat" data-cat="${k}">
+      <span class="nm">${name}</span>
+      <span class="meter"><i style="width:${pct}%"></i></span>
+      <span class="pct">${pct}%</span></button>`;
+  }).join("");
+}
+
+function start(list, label){
+  if(!list.length) return;
+  run = {list, i:0, log:[], label};
+  touchStreak();
+  home.classList.add("hidden"); result.classList.add("hidden"); quiz.classList.remove("hidden");
+  renderQ();
+}
+
+function renderQ(){
+  const q = run.list[run.i];
+  $("#qCat").textContent = CATS[q.c];
+  $("#qType").textContent = q.t==="ox" ? "○×問題" : "五肢選択";
+  $("#dots").innerHTML = run.list.map((_,i)=>{
+    const l = run.log[i];
+    return `<i class="${i===run.i?"now":l===undefined?"":l?"ok":"ng"}"></i>`;
+  }).join("");
+  $("#qText").innerHTML = `<span class="num">第 ${run.i+1} 問 ／ 全 ${run.list.length} 問</span>${q.q}`;
+  $("#fb").innerHTML = ""; $("#qActions").innerHTML = "";
+
+  const box = $("#choices");
+  box.className = "choices" + (q.t==="ox" ? " maru" : "");
+  const ch = q.t==="ox" ? ["○（正しい）","×（誤り）"] : q.ch;
+  box.innerHTML = ch.map((c,i)=>`<button class="ch" data-i="${i}"><span class="k">${i+1}</span><span>${c}</span></button>`).join("");
+  box.querySelectorAll(".ch").forEach(b => b.onclick = () => answer(+b.dataset.i));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function answer(pick){
+  const q = run.list[run.i];
+  const correct = q.t==="ox" ? (pick===0)===q.a : pick===q.a;
+  const right = q.t==="ox" ? (q.a?0:1) : q.a;
+
+  const c = card(q.id);
+  if(correct){ c.ok++; c.box = Math.min(5, c.box+1) } else { c.ng++; c.box = Math.max(0, c.box-1) }
+  c.due = dayShift(INTERVAL[c.box]);
+  S.seen++; if(correct) S.hit++;
+  save();
+
+  run.log[run.i] = correct;
+  $("#dots").children[run.i].className = correct ? "ok now" : "ng now";
+
+  document.querySelectorAll(".ch").forEach((b,i)=>{
+    b.disabled = true;
+    if(i===right) b.classList.add("right");
+    else if(i===pick) b.classList.add("wrong");
+  });
+
+  $("#fb").innerHTML = `<div class="fb ${correct?"o":"x"}">
+      <p class="verdict">${correct?"正解":"不正解"}<span>正答：${q.t==="ox"?(q.a?"○":"×"):"("+(q.a+1)+")"}</span></p>
+      <p>${q.e}</p>
+      ${q.k?`<div class="key">おぼえ方 — <b>${q.k}</b></div>`:""}
+    </div>`;
+
+  const last = run.i === run.list.length-1;
+  $("#qActions").innerHTML =
+    `<button class="primary" id="next">${last?"結果を見る":"次の問題へ"}</button>
+     <button class="ghost" id="quit">中断してもどる</button>
+     <span class="hint"><kbd>Enter</kbd> で次へ</span>`;
+  $("#next").onclick = next;
+  $("#quit").onclick = () => { renderHome() };
+  $("#next").focus();
+}
+
+function next(){
+  if(run.i < run.list.length-1){ run.i++; renderQ() } else { renderResult() }
+}
+
+function renderResult(){
+  const n = run.list.length, hit = run.log.filter(Boolean).length;
+  const pct = Math.round(hit/n*100), pass = pct >= 70;
+  const miss = run.list.filter((q,i)=>!run.log[i]);
+  quiz.classList.add("hidden"); result.classList.remove("hidden");
+  result.innerHTML = `
+    <h2>${run.label} の結果</h2>
+    <div class="card score">
+      <div class="big ${pass?"pass":"fail"}">${hit}<span class="of"> / ${n}</span></div>
+      <div class="lab ${pass?"pass":"fail"}">正答率 ${pct}%　${pass?"合格ライン到達":"合格ラインまであと少し"}</div>
+      <div class="sub">本試験の合格基準は7割です</div>
+    </div>
+    ${miss.length?`<h2>取りこぼした ${miss.length} 問</h2>
+      <div class="review">${miss.map(q=>`<div class="rv">
+        <div class="q">${q.q}</div>
+        <div class="a">正答 <b>${q.t==="ox"?(q.a?"○":"×"):"("+(q.a+1)+") "+q.ch[q.a]}</b> — ${q.e}</div></div>`).join("")}</div>`
+      :`<h2>全問正解</h2><div class="note">この調子です。時間をおいて復習に出題されます。</div>`}
+    <div class="actions">
+      ${miss.length?`<button class="primary" id="again">まちがえた${miss.length}問をもう一度</button>`:""}
+      <button class="ghost" id="back">ホームへもどる</button>
+    </div>`;
+  const ag = $("#again");
+  if(ag) ag.onclick = () => start(shuffle(miss), "まちがえた問題");
+  $("#back").onclick = renderHome;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ────────── 入力 ────────── */
+document.querySelectorAll(".mode").forEach(b => b.onclick = () => {
+  const m = b.dataset.mode;
+  if(m==="quick") start(pickToday(5), "スキマ5問");
+  if(m==="today") start(pickToday(10), "今日の10問");
+  if(m==="weak")  start(pickWeak(), "まちがえた問題");
+  if(m==="exam")  start(pickExam(20), "実力テスト");
+});
+$("#cats").addEventListener("click", e => {
+  const b = e.target.closest(".cat"); if(!b) return;
+  start(pickCat(b.dataset.cat), CATS[b.dataset.cat]);
+});
+$("#reset").onclick = () => {
+  if(confirm("学習記録をすべて消します。よろしいですか？")){
+    S = {cards:{}, streak:0, last:null, seen:0, hit:0}; save(); renderHome();
+  }
+};
+document.addEventListener("keydown", e => {
+  if(quiz.classList.contains("hidden")) return;
+  if(e.key==="Enter"){ const n=$("#next"); if(n){ e.preventDefault(); next() } return }
+  const num = parseInt(e.key,10);
+  if(num>=1 && num<=5){
+    const b = document.querySelectorAll(".ch")[num-1];
+    if(b && !b.disabled) b.click();
+  }
+});
+
+renderHome();
+</script>
+
+</body>
+</html>
