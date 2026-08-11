@@ -871,6 +871,10 @@ function renderResult(){
   const pct  = Math.round(hit/n*100);
   const ppct = Math.round(pts/full*100);
   const pass = ppct >= 70;
+  const verdict = ppct >= 70 ? "合格ライン到達"
+                : ppct >= 60 ? "合格ラインまであと少し"
+                : ppct >= 40 ? "五肢選択を取り切れば届きます"
+                :              "まずは計算問題から固めましょう";
 
   /* 五肢選択だけの成績（ここが配点の2/3） */
   const mcIdx = run.list.map((q,i)=>q.t==="mc"?i:-1).filter(i=>i>=0);
@@ -886,7 +890,7 @@ function renderResult(){
     <h2>${run.label} の結果</h2>
     <div class="card score">
       <div class="big ${pass?"pass":"fail"}">${run.mock?pts:hit}<span class="of"> / ${run.mock?full:n}</span></div>
-      <div class="lab ${pass?"pass":"fail"}">${run.mock?`得点率 ${ppct}%`:`正答率 ${pct}%`}　${pass?"合格ライン到達":"合格ラインまであと少し"}</div>
+      <div class="lab ${pass?"pass":"fail"}">${run.mock?`得点率 ${ppct}%`:`正答率 ${pct}%`}　${verdict}</div>
       <div class="sub">${run.mock
         ? `本試験と同じ配点で採点しました（○×2点・五肢選択10点／合格は210点）`
         : `配点に換算すると ${pts}／${full}点（${ppct}%）`}</div>
